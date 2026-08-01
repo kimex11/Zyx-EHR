@@ -166,3 +166,9 @@ create policy audit_insert on public.audit_log
 
 create policy audit_select on public.audit_log
   for select using (public.has_role(org_id, array['admin']));
+
+-- Grants for the tables created in this migration. See the note in
+-- 0001_tenancy.sql: grants are a prerequisite, RLS does the restricting.
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;

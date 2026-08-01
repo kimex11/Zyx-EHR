@@ -84,3 +84,11 @@ create policy profile_select on public.profiles
 create policy profile_update on public.profiles
   for update using (user_id = auth.uid())
   with check (user_id = auth.uid());
+
+-- PostgREST connects as anon, authenticated, or service_role. Those roles need
+-- table grants before RLS is ever consulted. RLS, not the grant, is what
+-- restricts which rows each caller sees.
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;
