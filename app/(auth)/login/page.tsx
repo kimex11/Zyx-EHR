@@ -7,9 +7,9 @@ export const metadata = { title: "Sign in to Zyx EHR" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; error?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
@@ -51,6 +51,23 @@ export default async function LoginPage({
           <p className="mt-1 mb-8 text-sm text-ink-950/70">
             Accounts are created by your administrator.
           </p>
+
+          {error === "config" ? (
+            <p
+              role="status"
+              className="mb-6 rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-sm text-danger"
+            >
+              This deployment is not connected to a database yet, so sign in is
+              unavailable.
+            </p>
+          ) : error === "link" ? (
+            <p
+              role="status"
+              className="mb-6 rounded-lg border border-danger/25 bg-danger/5 px-3 py-2 text-sm text-danger"
+            >
+              That link has expired or was already used. Request a new one.
+            </p>
+          ) : null}
           <LoginForm next={next ?? "/dashboard"} />
         </div>
       </main>

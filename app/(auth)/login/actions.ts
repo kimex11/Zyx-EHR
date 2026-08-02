@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export interface SignInState {
   error: string | null;
@@ -21,6 +22,14 @@ export async function signIn(
 
   if (!email || !password) {
     return { error: "Enter your email and password." };
+  }
+
+  // Deployment misconfiguration, not a user error. Say so plainly instead of
+  // throwing a 500 or implying the credentials were wrong.
+  if (!getSupabaseEnv()) {
+    return {
+      error: "Sign in is unavailable: this deployment is not connected to a database.",
+    };
   }
 
   const supabase = await createServerSupabase();

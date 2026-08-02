@@ -1,52 +1,72 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/types/database";
-import { isPublicPath } from "@/lib/supabase/paths";
+import { getSupabaseEnv } from "@/lib/supabase/env";
+import { resolveMiddlewareAction } from "@/lib/supabase/middleware-decision";
+
+function applyAction(
+  request: NextRequest,
+  action: ReturnType<typeof resolveMiddlewareAction>,
+  passthrough: NextResponse,
+) {
+  if (action.type === "continue") return passthrough;
+
+  const url = request.nextUrl.clone();
+  url.pathname = action.to;
+  url.search = "";
+  if (action.next) url.searchParams.set("next", action.next);
+  if (action.reason) url.searchParams.set("error", action.reason);
+  return NextResponse.redirect(url);
+}
 
 export async function updateSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const env = getSupabaseEnv();
+
+  // No credentials: decide without touching Supabase. Constructing a client
+  // here would throw and turn every route into a 500.
+  if (!env) {
+    return applyAction(
+      request,
+      resolveMiddlewareAction({ path, hasEnv: false, hasUser: false }),
+      NextResponse.next({ request }),
+    );
+  }
+
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          for (const { name, value } of cookiesToSet) {
-            request.cookies.set(name, value);
-          }
-          response = NextResponse.next({ request });
-          for (const { name, value, options } of cookiesToSet) {
-            response.cookies.set(name, value, options);
-          }
-        },
+  const supabase = createServerClient<Database>(env.url, env.anonKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) {
+          request.cookies.set(name, value);
+        }
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
       },
     },
+  });
+
+  let hasUser = false;
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    hasUser = !!user;
+  } catch {
+    // Auth service unreachable. Treat as signed out rather than failing the
+    // request, so public pages keep serving during an outage.
+    hasUser = false;
+  }
+
+  return applyAction(
+    request,
+    resolveMiddlewareAction({ path, hasEnv: true, hasUser }),
+    response,
   );
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
-  const isPublic = isPublicPath(path);
-
-  if (!user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
-  }
-
-  if (user && path.startsWith("/login")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  return response;
 }

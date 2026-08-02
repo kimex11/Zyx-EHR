@@ -2,6 +2,10 @@ import { redirect } from "next/navigation";
 import { TopBar } from "@/components/app/top-bar";
 import { getCurrentMembership } from "@/lib/data/session";
 
+// Every page in this group reads the session cookie and per-organization data.
+// None of it may be prerendered at build time or cached across users.
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({
   children,
 }: {

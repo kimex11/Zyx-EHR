@@ -1,4 +1,5 @@
 import { createServerSupabase } from "@/lib/supabase/server";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export type MemberRole = "admin" | "clinician" | "staff";
 
@@ -16,6 +17,11 @@ export interface CurrentMembership {
  * requests, so a null here means a user exists with no membership.
  */
 export async function getCurrentMembership(): Promise<CurrentMembership | null> {
+  // Unconfigured deployment: no backend, so no verifiable membership. Return
+  // null rather than throwing, which would fail the build during prerender and
+  // 500 at runtime instead of redirecting to login.
+  if (!getSupabaseEnv()) return null;
+
   const supabase = await createServerSupabase();
 
   const {
