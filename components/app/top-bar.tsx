@@ -36,7 +36,7 @@ export function TopBar({ fullName }: { fullName: string }) {
                 className={cn(
                   "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-brand-500/10 text-brand-600"
+                    ? "bg-brand-500/10 text-brand-700"
                     : "text-ink-950/70 hover:bg-black/5 hover:text-ink-950",
                 )}
               >
@@ -55,7 +55,7 @@ export function TopBar({ fullName }: { fullName: string }) {
               onClick={() => setMenuOpen((v) => !v)}
               className="flex h-9 items-center gap-2 rounded-full border border-black/10 pr-3 pl-1 text-sm hover:bg-black/5"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-500 text-xs font-semibold text-white">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-700 text-xs font-semibold text-white">
                 {fullName.slice(0, 1).toUpperCase() || "Z"}
               </span>
               <span className="hidden sm:inline">{fullName}</span>

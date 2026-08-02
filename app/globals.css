@@ -4,6 +4,11 @@
   --color-brand-300: #5fbeee;
   --color-brand-500: #1b9ce0;
   --color-brand-600: #1580bc;
+  /* brand-500 is the logo blue and the identity color, but at 3.05:1 against
+     white it cannot legally carry text. brand-700 and brand-800 are the
+     accessible interactive shades: 5.07:1 on white, 4.81:1 on paper. */
+  --color-brand-700: #1475a8;
+  --color-brand-800: #126592;
   --color-ink-950: #0a0d12;
   --color-ink-800: #161b22;
   --color-paper: #f7f9fc;

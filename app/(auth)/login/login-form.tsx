@@ -35,7 +35,7 @@ export function LoginForm({ next }: { next: string }) {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="mb-1.5 text-xs font-medium text-brand-600 hover:underline"
+            className="mb-1.5 text-xs font-medium text-brand-700 hover:underline"
           >
             {showPassword ? "Hide" : "Show"}
           </button>
@@ -64,7 +64,7 @@ export function LoginForm({ next }: { next: string }) {
       </Button>
 
       <p className="text-center text-sm text-ink-950/70">
-        <Link href="/forgot-password" className="hover:text-brand-600">
+        <Link href="/forgot-password" className="hover:text-brand-700">
           Forgot your password?
         </Link>
       </p>
